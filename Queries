@@ -1,0 +1,51 @@
+//Create and Manage Graph Database Using Neo4j with Nodes, Relationships and Queries
+// Create Users
+CREATE (a:User {name:'Alice', city:'Mumbai'}),
+       (b:User {name:'Bob', city:'Mumbai'}),
+       (c:User {name:'Charlie', city:'Pune'}),
+       (d:User {name:'David', city:'Delhi'});
+
+// Create Company
+CREATE (t:Company {name:'TechCorp'});
+
+// Create Relationships with Salary
+MATCH (a:User {name:'Alice'}), (t:Company {name:'TechCorp'})
+CREATE (a)-[:EMPLOYED_BY {salary:50000}]->(t);
+
+MATCH (b:User {name:'Bob'}), (t:Company {name:'TechCorp'})
+CREATE (b)-[:EMPLOYED_BY {salary:60000}]->(t);
+
+MATCH (c:User {name:'Charlie'}), (t:Company {name:'TechCorp'})
+CREATE (c)-[:EMPLOYED_BY {salary:55000}]->(t);
+
+// Create Friendships
+MATCH (a:User {name:'Alice'}), (b:User {name:'Bob'})
+CREATE (a)-[:FRIENDS_WITH]->(b);
+
+MATCH (b:User {name:'Bob'}), (c:User {name:'Charlie'})
+CREATE (b)-[:FRIENDS_WITH]->(c);
+
+MATCH (c:User {name:'Charlie'}), (d:User {name:'David'})
+CREATE (c)-[:FRIENDS_WITH]->(d);
+
+// List all employees working at TechCorp
+MATCH (u:User)-[:EMPLOYED_BY]->(c:Company {name:'TechCorp'})
+RETURN u.name;
+
+// Calculate average salary of all employees
+MATCH (u:User)-[r:EMPLOYED_BY]->(c:Company)
+RETURN AVG(r.salary) AS AverageSalary;
+
+// Find friends
+MATCH (u:User)-[:FRIENDS_WITH]->(f:User)
+RETURN u.name, f.name;
+
+// Find friends of friends who are not already direct friends
+MATCH (u:User {name:'Alice'})-[:FRIENDS_WITH]->()-[:FRIENDS_WITH]->(fof)
+WHERE NOT (u)-[:FRIENDS_WITH]->(fof)
+  AND u <> fof
+RETURN DISTINCT fof.name;
+
+// Display complete graph
+MATCH (n)
+RETURN n;
